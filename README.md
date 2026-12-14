@@ -15,17 +15,24 @@ Choose a fresh directory for each run. The script refuses to reuse an existing d
 
 ## Recovery design
 
+![The scenario runner writes to a live SQLite database and an event journal. A checkpoint and journal replay rebuild a separate database. The read command switches to it after all 28 readings pass validation.](architecture.png)
+
+<details>
+<summary>Mermaid diagram</summary>
+
 ```mermaid
 flowchart TD
     RUNNER["Scenario runner and synthetic sensors"] -->|Append events| JOURNAL["Event journal (journal.jsonl)"]
     RUNNER -->|Ingest readings and apply faulty migration| LIVE[("Live SQLite database")]
     LIVE -->|Back up before deploy| CHECKPOINT[("SQLite checkpoint")]
     CHECKPOINT -->|Copy checkpoint| RESTORED[("Recovered SQLite database")]
-    JOURNAL -->|Replay good readings| RESTORED
+    JOURNAL -->|Replay through event 24, then reconcile four later readings| RESTORED
     CLI["Application read command"] --> POINTER["Database selector (active-db.txt)"]
     POINTER -->|Before cutover| LIVE
     POINTER -->|After validation and cutover| RESTORED
 ```
+
+</details>
 
 1. **Checkpoint and journal.** Save a SQLite backup after the first six readings. Record scenario events in sequence in a separate JSON Lines journal so valid arrivals remain available for replay.
 2. **Incident.** Apply a faulty migration to the lab's live copy. Save a query immediately after the delete and another after the four later readings arrive.

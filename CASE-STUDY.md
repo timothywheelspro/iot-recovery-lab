@@ -4,7 +4,7 @@
 
 ## The incident
 
-A simulated retention migration deleted all eight historical readings from one of three temperature sensors. The application still received new data. By cutover, the damaged database held 20 readings, including four that arrived after the deploy. Recovery had to restore the missing history and preserve those later readings.
+A simulated retention migration deleted all eight historical readings from one of three temperature sensors. The simulator then recorded four valid readings, bringing the damaged database to 20 readings before cutover. Recovery had to restore the deleted history and preserve those later readings.
 
 ## The recovery decision
 
@@ -12,6 +12,6 @@ The lab kept the damaged database available for inspection and rebuilt a separat
 
 ## The verified outcome
 
-The application read command returned **28 of 28 expected readings** after cutover. SQLite passed its integrity and foreign-key checks, and a second run reproduced all five query snapshots. The evidence includes the input journal, before-and-after queries, and both database copies. [Verified results](evidence/verified-run/RESULTS.md) · [Recovery runbook](RUNBOOK.md)
+The application read command returned **28 of 28 expected readings** after cutover. SQLite passed its integrity and foreign-key checks, and a fresh run reproduced all five query snapshots. The evidence includes the event journal, before-and-after query results, and the damaged and recovered database files. [Verified results](evidence/verified-run/RESULTS.md) · [Recovery runbook](RUNBOOK.md)
 
 For a managed database, the same recovery decision applies. Restore to a known-good point, account for valid writes after that point, and validate the application against the replacement endpoint. This exercise used synthetic data and local file-backed SQLite. [Aurora DSQL recovery documentation](https://docs.aws.amazon.com/aurora-dsql/latest/userguide/point-in-time-recovery.html)
