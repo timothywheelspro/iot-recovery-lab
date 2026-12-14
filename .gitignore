@@ -1,0 +1,17 @@
+# Local files, credentials, and Python caches
+.DS_Store
+.env*
+.aws/
+credentials
+*.key
+*.pem
+.venv/
+__pycache__/
+*.py[cod]
+
+# Transient SQLite files and rehearsal runs
+*.sqlite-journal
+*.sqlite-shm
+*.sqlite-wal
+/evidence/*
+!/evidence/verified-run/
